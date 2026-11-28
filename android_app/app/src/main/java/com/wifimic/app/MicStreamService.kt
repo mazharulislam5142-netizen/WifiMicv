@@ -182,7 +182,8 @@ class MicStreamService : Service() {
                 packetBuf[2] = 'I'.code.toByte()
                 packetBuf[3] = 'C'.code.toByte()
 
-                val headerView = ByteBuffer.wrap(packetBuf, 4, 8).order(ByteOrder.LITTLE_ENDIAN)
+                // Write seq at byte 4..7 and sampleRate at byte 8..11 without touching magic bytes 0..3
+                val packetView = ByteBuffer.wrap(packetBuf).order(ByteOrder.LITTLE_ENDIAN)
                 var seq = 0
                 var uiCounter = 0
 
@@ -192,8 +193,8 @@ class MicStreamService : Service() {
                 while (running.get()) {
                     val read = recorder.read(pcmBuf, 0, frameBytes)
                     if (read > 0) {
-                        headerView.putInt(0, seq++)
-                        headerView.putInt(4, sampleRate)
+                        packetView.putInt(4, seq++)
+                        packetView.putInt(8, sampleRate)
                         val src = if (muted.get()) silentBuf else pcmBuf
                         System.arraycopy(src, 0, packetBuf, 12, read)
 
@@ -225,7 +226,6 @@ class MicStreamService : Service() {
 
     @SuppressLint("MissingPermission")
     private fun connectBluetoothSocket(device: BluetoothDevice): BluetoothSocket? {
-        // 1. Try direct RFCOMM channels 4, 5, 6 (matches Windows Python AF_BLUETOOTH server)
         for (ch in intArrayOf(4, 5, 6)) {
             if (!running.get()) return null
             try {
@@ -236,7 +236,6 @@ class MicStreamService : Service() {
             } catch (_: Exception) {
             }
         }
-        // 2. Fallback: standard SPP UUID
         try {
             val sock = device.createRfcommSocketToServiceRecord(SPP_UUID)
             sock.connect()
@@ -304,14 +303,14 @@ class MicStreamService : Service() {
 
                 val pcmBuf = ByteArray(frameBytes)
                 val silentBuf = ByteArray(frameBytes)
-                // Framed Bluetooth packet: 4B 'WMBT' + 4B sampleRate + 2B length + PCM
+                // Framed Bluetooth packet: 4B 'WMBT' (0..3) + 4B sampleRate (4..7) + 2B length (8..9) + PCM (10..)
                 val framePacket = ByteArray(10 + frameBytes)
                 framePacket[0] = 'W'.code.toByte()
                 framePacket[1] = 'M'.code.toByte()
                 framePacket[2] = 'B'.code.toByte()
                 framePacket[3] = 'T'.code.toByte()
 
-                val headerView = ByteBuffer.wrap(framePacket, 4, 6).order(ByteOrder.LITTLE_ENDIAN)
+                val packetView = ByteBuffer.wrap(framePacket).order(ByteOrder.LITTLE_ENDIAN)
                 var uiCounter = 0
 
                 recorder.startRecording()
@@ -320,8 +319,8 @@ class MicStreamService : Service() {
                 while (running.get()) {
                     val read = recorder.read(pcmBuf, 0, frameBytes)
                     if (read > 0) {
-                        headerView.putInt(0, BT_SAMPLE_RATE)
-                        headerView.putShort(4, read.toShort())
+                        packetView.putInt(4, BT_SAMPLE_RATE)
+                        packetView.putShort(8, read.toShort())
                         val src = if (muted.get()) silentBuf else pcmBuf
                         System.arraycopy(src, 0, framePacket, 10, read)
 
