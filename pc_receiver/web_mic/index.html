@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WifiMic — Phone Microphone</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -0.5px;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 28px;
+    }
+    .mic-wrap {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.16);
+      transform: scale(1);
+      transition: transform 0.06s linear;
+      pointer-events: none;
+    }
+    #micBtn {
+      position: relative;
+      z-index: 2;
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      border: none;
+      background: var(--green);
+      color: #052e16;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.35);
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    #micBtn:active { transform: scale(0.95); }
+    #micBtn.live {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.45);
+    }
+    #micBtn svg { width: 40px; height: 40px; fill: currentColor; }
+    .status {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--blue);
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+    .tip {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>WifiMic</h1>
+    <p class="sub">One-tap WiFi microphone for your PC</p>
+
+    <div class="mic-wrap">
+      <div class="ring" id="levelRing"></div>
+      <button id="micBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+        </svg>
+        <span id="btnLabel">START MIC</span>
+      </button>
+    </div>
+
+    <div class="status" id="statusText">Ready to connect</div>
+    <div class="meta" id="metaText">Tap the button above to speak</div>
+
+    <p class="tip">Keep this tab open while speaking. For background / screen-off use, install the included Android app.</p>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
